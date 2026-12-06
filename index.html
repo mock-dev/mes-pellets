@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mes pellets</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-192.png">
+<meta name="theme-color" content="#c2571a">
+<style>
+  :root { --fond:#f6f2ec; --carte:#fff; --texte:#2b2520; --doux:#8a8076; --feu:#c2571a; --feu-clair:#f3dccb; --ligne:#ece5dc; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--fond); color:var(--texte);
+         padding:16px 16px 40px; max-width:520px; margin:auto; -webkit-tap-highlight-color:transparent; }
+  button { font-family:inherit; cursor:pointer; }
+  header { display:flex; justify-content:space-between; align-items:center; margin:4px 0 16px; }
+  h1 { font-size:1.4rem; }
+  .qui { font-size:.85rem; color:var(--doux); background:none; border:1px solid var(--ligne); border-radius:20px; padding:6px 12px; }
+  .carte { background:var(--carte); border-radius:18px; padding:16px; margin-bottom:14px; box-shadow:0 1px 3px rgba(0,0,0,.05); }
+  h2 { font-size:.75rem; text-transform:uppercase; letter-spacing:.07em; color:var(--doux); margin-bottom:12px; font-weight:600; }
+
+  /* Bouton principal */
+  #btnSac { width:100%; border:none; border-radius:16px; background:var(--feu); color:#fff; font-size:1.2rem; font-weight:600;
+            padding:22px; display:flex; align-items:center; justify-content:center; gap:14px; transition:transform .1s; }
+  #btnSac:active { transform:scale(.97); }
+  .case { width:30px; height:30px; border:3px solid #fff; border-radius:9px; display:inline-flex; align-items:center; justify-content:center; }
+  #btnSac.ok .case::after { content:"✓"; font-size:1.2rem; }
+  #dernier { text-align:center; color:var(--doux); font-size:.88rem; margin-top:12px; }
+
+  /* Chiffres */
+  .chiffres { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; text-align:center; }
+  .chiffres b { display:block; font-size:1.6rem; }
+  .chiffres span { font-size:.75rem; color:var(--doux); }
+  .stock { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:14px; padding-top:14px; border-top:1px solid var(--ligne); font-size:.9rem; }
+  .stock .btns { display:flex; gap:6px; flex-shrink:0; }
+  .petit { border:1px solid var(--ligne); background:none; border-radius:10px; padding:8px 10px; font-size:.82rem; color:var(--texte); }
+  .alerte { color:var(--feu); font-weight:600; }
+
+  /* Calendrier */
+  .mois { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
+  .mois button { border:none; background:none; font-size:1.4rem; padding:2px 14px; color:var(--texte); }
+  .mois strong { text-transform:capitalize; }
+  .grille { display:grid; grid-template-columns:repeat(7,1fr); gap:4px; text-align:center; }
+  .jsem { font-size:.7rem; color:var(--doux); padding-bottom:4px; }
+  .jour { aspect-ratio:1; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:.88rem;
+          position:relative; border:none; background:none; color:var(--texte); }
+  .jour.plein { background:var(--feu); color:#fff; font-weight:600; }
+  .jour.aujourdhui { box-shadow:inset 0 0 0 2px var(--feu); }
+  .jour.choisi { box-shadow:inset 0 0 0 3px var(--texte); }
+  .jour .nb { font-size:.6rem; position:absolute; top:3px; right:5px; }
+  .jour.futur { color:#d4ccc2; pointer-events:none; }
+  .jour.vide { visibility:hidden; }
+  #detail { margin-top:12px; }
+  #detail:empty { display:none; }
+  .ligneSac { display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid var(--ligne); font-size:.9rem; }
+  .suppr { border:none; background:none; color:var(--doux); font-size:1.1rem; padding:2px 8px; }
+  .ajoutJour { margin-top:10px; width:100%; }
+
+  /* Bilans */
+  .onglets { display:flex; background:var(--fond); border-radius:10px; padding:3px; margin-bottom:12px; }
+  .onglets button { flex:1; border:none; background:none; padding:8px; border-radius:8px; font-size:.88rem; color:var(--doux); }
+  .onglets button.actif { background:var(--carte); color:var(--texte); font-weight:600; box-shadow:0 1px 2px rgba(0,0,0,.08); }
+  svg { width:100%; height:auto; display:block; margin-bottom:10px; }
+  table { width:100%; border-collapse:collapse; font-size:.88rem; }
+  th { text-align:right; font-weight:600; color:var(--doux); font-size:.72rem; text-transform:uppercase; padding:6px 4px; border-bottom:1px solid var(--ligne); }
+  td { text-align:right; padding:8px 4px; border-bottom:1px solid var(--ligne); }
+  th:first-child, td:first-child { text-align:left; }
+  tr.encours td { color:var(--doux); }
+
+  /* Message bas d'écran */
+  #toast { position:fixed; left:50%; bottom:24px; transform:translate(-50%,100px); background:var(--texte); color:#fff; border-radius:12px;
+           padding:12px 16px; display:flex; gap:16px; align-items:center; font-size:.92rem; transition:transform .25s; z-index:9; white-space:nowrap; }
+  #toast.visible { transform:translate(-50%,0); }
+  #toast button { border:none; background:none; color:#ffb98a; font-weight:600; font-size:.92rem; }
+  #erreur { display:none; background:#fde2e0; color:#8a1f12; border-radius:12px; padding:12px; margin-bottom:14px; font-size:.88rem; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🔥 Mes pellets</h1>
+  <button class="qui" id="btnQui"></button>
+</header>
+
+<div id="erreur"></div>
+
+<div class="carte">
+  <button id="btnSac"><span class="case"></span>J'ouvre un sac</button>
+  <p id="dernier">Chargement…</p>
+</div>
+
+<div class="carte">
+  <div class="chiffres">
+    <div><b id="nbSemaine">–</b><span>cette semaine</span></div>
+    <div><b id="nbMois">–</b><span>ce mois-ci</span></div>
+    <div><b id="moyenne">–</b><span>moy. / semaine</span></div>
+  </div>
+  <div class="stock">
+    <div id="txtStock">Stock non renseigné</div>
+    <div class="btns">
+      <button class="petit" id="btnLivraison">+ Livraison</button>
+      <button class="petit" id="btnStock">✏️</button>
+    </div>
+  </div>
+</div>
+
+<div class="carte">
+  <div class="mois">
+    <button id="moisPrec">‹</button>
+    <strong id="titreMois"></strong>
+    <button id="moisSuiv">›</button>
+  </div>
+  <div class="grille" id="grille"></div>
+  <div id="detail"></div>
+</div>
+
+<div class="carte">
+  <div class="onglets">
+    <button data-vue="semaine" class="actif">Par semaine</button>
+    <button data-vue="mois">Par mois</button>
+  </div>
+  <div id="graphique"></div>
+  <table>
+    <thead><tr><th>Période</th><th>Sacs</th><th>kg</th><th>Sacs/jour</th></tr></thead>
+    <tbody id="tableau"></tbody>
+  </table>
+</div>
+
+<div id="toast"><span id="toastTexte"></span><button id="toastAnnuler">Annuler</button></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+// ==========================================================
+// 1) COLLEZ ICI VOTRE CONFIGURATION FIREBASE (remplacez tout le bloc)
+// ==========================================================
+const firebaseConfig = {
+  apiKey: "A-REMPLACER",
+  authDomain: "A-REMPLACER",
+  projectId: "A-REMPLACER",
+  storageBucket: "A-REMPLACER",
+  messagingSenderId: "A-REMPLACER",
+  appId: "A-REMPLACER"
+};
+
+// 2) RÉGLAGES
+const POIDS_SAC = 15;        // kg par sac
+const ALERTE_JOURS = 14;     // alerte quand le stock tient moins de X jours
+const NB_SEMAINES = 10;      // semaines affichées dans le bilan
+const NB_MOIS = 12;          // mois affichés dans le bilan
+
+// ==========================================================
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+db.enablePersistence({ synchronizeTabs: true }).catch(() => {});
+const FV = firebase.firestore.FieldValue;
+const sacsRef = db.collection("sacs");
+const stockRef = db.collection("reglages").doc("stock");
+
+let sacs = [];            // { id, date:"AAAA-MM-JJ", ts, par }
+let stock = null;         // nombre de sacs en stock (null = non renseigné)
+let moisAffiche = debutMois(new Date());
+let jourChoisi = null;
+let vue = "semaine";
+let annulerAction = null, minuteurToast = null;
+let moi = localStorage.getItem("pellets-prenom") || "";
+
+const $ = id => document.getElementById(id);
+const esc = t => String(t ?? "").replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
+
+// ---------- Dates ----------
+const pad = n => String(n).padStart(2, "0");
+const cle = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const deCle = k => { const [a, m, j] = k.split("-").map(Number); return new Date(a, m - 1, j); };
+const UN_JOUR = 86400000;
+function debutMois(d) { return new Date(d.getFullYear(), d.getMonth(), 1); }
+function lundi(d) { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() - (x.getDay() + 6) % 7); return x; }
+function ajouterJours(d, n) { const x = new Date(d); x.setDate(x.getDate() + n); return x; }
+function joursEntre(a, b) { return Math.round((b - a) / UN_JOUR); }
+const heure = ts => new Date(ts).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+const jourCourt = d => d.toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
+
+// ---------- Prénom ----------
+function demanderPrenom() {
+  const p = prompt("Votre prénom (pour savoir qui a ouvert le sac) :", moi);
+  if (p && p.trim()) { moi = p.trim(); localStorage.setItem("pellets-prenom", moi); }
+  $("btnQui").textContent = "👤 " + (moi || "?");
+}
+
+// ---------- Actions ----------
+function ouvrirSac(dateCle) {
+  const maintenant = new Date();
+  const aujourdhui = cle(maintenant);
+  const k = dateCle || aujourdhui;
+  const ts = k === aujourdhui ? maintenant.getTime() : deCle(k).getTime() + 12 * 3600000;
+  const ref = sacsRef.doc();
+  ref.set({ date: k, ts, par: moi || "?" });
+  if (stock !== null) stockRef.set({ n: FV.increment(-1) }, { merge: true });
+  if (navigator.vibrate) navigator.vibrate(30);
+  const b = $("btnSac"); b.classList.add("ok"); setTimeout(() => b.classList.remove("ok"), 1500);
+  toast(k === aujourdhui ? "Sac noté ✓" : "Sac ajouté le " + jourCourt(deCle(k)), () => supprimerSac(ref.id, true));
+}
+
+function supprimerSac(id, sansQuestion) {
+  if (!sansQuestion && !confirm("Supprimer ce sac ?")) return;
+  sacsRef.doc(id).delete();
+  if (stock !== null) stockRef.set({ n: FV.increment(1) }, { merge: true });
+}
+
+function livraison() {
+  const n = parseInt(prompt("Combien de sacs livrés ?"), 10);
+  if (!n || n < 1) return;
+  if (stock === null) stockRef.set({ n, defini: true });
+  else stockRef.set({ n: FV.increment(n) }, { merge: true });
+  toast(n + " sacs ajoutés au stock", () => stockRef.set({ n: FV.increment(-n) }, { merge: true }));
+}
+
+function corrigerStock() {
+  const n = parseInt(prompt("Nombre de sacs en stock en ce moment :", stock ?? ""), 10);
+  if (isNaN(n) || n < 0) return;
+  stockRef.set({ n, defini: true });
+}
+
+function toast(texte, annuler) {
+  $("toastTexte").textContent = texte;
+  annulerAction = annuler;
+  $("toastAnnuler").style.display = annuler ? "" : "none";
+  $("toast").classList.add("visible");
+  clearTimeout(minuteurToast);
+  minuteurToast = setTimeout(() => { $("toast").classList.remove("visible"); annulerAction = null; }, 5000);
+}
+
+// ---------- Calculs ----------
+function compter(debut, finExclue) {
+  const a = cle(debut), b = cle(finExclue);
+  return sacs.filter(s => s.date >= a && s.date < b).length;
+}
+
+// Sacs par jour, sur les 28 derniers jours (ou depuis le 1er sac si plus récent)
+function rythme() {
+  if (!sacs.length) return 0;
+  const auj = new Date(); auj.setHours(0, 0, 0, 0);
+  const premier = deCle(sacs[0].date);
+  const nbJours = Math.min(28, joursEntre(premier, auj) + 1);
+  if (nbJours < 3) return 0;
+  return compter(ajouterJours(auj, -nbJours + 1), ajouterJours(auj, 1)) / nbJours;
+}
+
+// ---------- Affichage ----------
+function tout() {
+  afficherDernier();
+  afficherChiffres();
+  afficherCalendrier();
+  afficherBilan();
+}
+
+function afficherDernier() {
+  if (!sacs.length) { $("dernier").textContent = "Aucun sac pour l'instant"; return; }
+  const d = sacs[sacs.length - 1];
+  const auj = new Date(); auj.setHours(0, 0, 0, 0);
+  const ecart = joursEntre(deCle(d.date), auj);
+  const quand = ecart === 0 ? "aujourd'hui à " + heure(d.ts)
+              : ecart === 1 ? "hier à " + heure(d.ts)
+              : "le " + jourCourt(deCle(d.date)) + " (il y a " + ecart + " j)";
+  $("dernier").textContent = "Dernier sac : " + quand + " · " + d.par;
+}
+
+function afficherChiffres() {
+  const auj = new Date();
+  const l = lundi(auj);
+  $("nbSemaine").textContent = compter(l, ajouterJours(l, 7));
+  const m = debutMois(auj);
+  $("nbMois").textContent = compter(m, new Date(m.getFullYear(), m.getMonth() + 1, 1));
+  const r = rythme();
+  $("moyenne").textContent = r ? (r * 7).toFixed(1).replace(".", ",") : "–";
+
+  if (stock === null) { $("txtStock").textContent = "Stock non renseigné"; return; }
+  let t = "<b>" + stock + "</b> sac" + (stock > 1 ? "s" : "") + " en stock";
+  if (r && stock > 0) {
+    const jours = Math.floor(stock / r);
+    const fin = jourCourt(ajouterJours(auj, jours));
+    t += "<br><span class='" + (jours < ALERTE_JOURS ? "alerte" : "") + "'>≈ " + jours + " jours, jusqu'au " + fin + "</span>";
+  } else if (stock <= 0) {
+    t += "<br><span class='alerte'>Stock épuisé</span>";
+  }
+  $("txtStock").innerHTML = t;
+}
+
+function afficherCalendrier() {
+  const a = moisAffiche.getFullYear(), m = moisAffiche.getMonth();
+  $("titreMois").textContent = moisAffiche.toLocaleDateString("fr-FR", { month: "long", year: "numeric" });
+  const parJour = {};
+  sacs.forEach(s => parJour[s.date] = (parJour[s.date] || 0) + 1);
+  const aujCle = cle(new Date());
+  let h = ["L", "M", "M", "J", "V", "S", "D"].map(j => `<div class="jsem">${j}</div>`).join("");
+  const decalage = (new Date(a, m, 1).getDay() + 6) % 7;
+  for (let i = 0; i < decalage; i++) h += `<div class="jour vide"></div>`;
+  const nbJours = new Date(a, m + 1, 0).getDate();
+  for (let j = 1; j <= nbJours; j++) {
+    const k = cle(new Date(a, m, j));
+    const n = parJour[k] || 0;
+    let c = "jour";
+    if (n) c += " plein";
+    if (k === aujCle) c += " aujourdhui";
+    if (k > aujCle) c += " futur";
+    if (k === jourChoisi) c += " choisi";
+    h += `<button class="${c}" data-jour="${k}">${j}${n > 1 ? `<span class="nb">×${n}</span>` : ""}</button>`;
+  }
+  $("grille").innerHTML = h;
+  afficherDetail();
+}
+
+function afficherDetail() {
+  if (!jourChoisi) { $("detail").innerHTML = ""; return; }
+  const duJour = sacs.filter(s => s.date === jourChoisi);
+  const titre = deCle(jourChoisi).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
+  let h = `<h2>${titre}</h2>`;
+  if (!duJour.length) h += `<p style="color:var(--doux);font-size:.9rem">Aucun sac ce jour-là</p>`;
+  duJour.forEach(s => {
+    h += `<div class="ligneSac"><span>🔥 ${heure(s.ts)} · ${esc(s.par)}</span><button class="suppr" data-suppr="${s.id}">✕</button></div>`;
+  });
+  h += `<button class="petit ajoutJour" data-ajout="${jourChoisi}">+ Ajouter un sac ce jour-là</button>`;
+  $("detail").innerHTML = h;
+}
+
+function periodes() {
+  const auj = new Date(); auj.setHours(0, 0, 0, 0);
+  const demain = ajouterJours(auj, 1);
+  const liste = [];
+  if (vue === "semaine") {
+    let l = lundi(auj);
+    for (let i = 0; i < NB_SEMAINES; i++) {
+      const fin = ajouterJours(l, 7);
+      const encours = fin > demain;
+      liste.unshift({
+        debut: cle(l),
+        court: l.getDate() + "/" + (l.getMonth() + 1),
+        long: jourCourt(l) + " – " + jourCourt(ajouterJours(l, 6)),
+        n: compter(l, fin),
+        jours: encours ? joursEntre(l, demain) : 7,
+        encours
+      });
+      l = ajouterJours(l, -7);
+    }
+  } else {
+    let m = debutMois(auj);
+    for (let i = 0; i < NB_MOIS; i++) {
+      const fin = new Date(m.getFullYear(), m.getMonth() + 1, 1);
+      const encours = fin > demain;
+      const nom = m.toLocaleDateString("fr-FR", { month: "short" }).replace(".", "");
+      liste.unshift({
+        debut: cle(fin),
+        court: nom,
+        long: m.toLocaleDateString("fr-FR", { month: "long", year: "numeric" }),
+        n: compter(m, fin),
+        jours: encours ? joursEntre(m, demain) : joursEntre(m, fin),
+        encours
+      });
+      m = new Date(m.getFullYear(), m.getMonth() - 1, 1);
+    }
+  }
+  return liste;
+}
+
+function afficherBilan() {
+  const p = periodes();
+  // Graphique
+  const L = 320, H = 150, bas = 20, haut = 16;
+  const max = Math.max(1, ...p.map(x => x.n));
+  const larg = L / p.length;
+  let svg = `<svg viewBox="0 0 ${L} ${H}" role="img" aria-label="Sacs par ${vue}">`;
+  p.forEach((x, i) => {
+    const h = (x.n / max) * (H - bas - haut);
+    const xx = i * larg + larg * 0.18, w = larg * 0.64, y = H - bas - h;
+    const couleur = x.encours ? "#f3dccb" : "#c2571a";
+    if (x.n) svg += `<rect x="${xx}" y="${y}" width="${w}" height="${h}" rx="4" fill="${couleur}"/>`;
+    svg += `<text x="${xx + w / 2}" y="${y - 4}" text-anchor="middle" font-size="10" fill="#2b2520">${x.n || ""}</text>`;
+    svg += `<text x="${xx + w / 2}" y="${H - 6}" text-anchor="middle" font-size="9" fill="#8a8076">${x.court}</text>`;
+  });
+  svg += `<line x1="0" y1="${H - bas}" x2="${L}" y2="${H - bas}" stroke="#ece5dc"/></svg>`;
+  $("graphique").innerHTML = svg;
+  // Tableau (plus récent en haut, sans les périodes vides d'avant le 1er sac)
+  const premier = sacs.length ? sacs[0].date : "9999";
+  $("tableau").innerHTML = p.filter(x => x.n || x.encours || x.debut > premier).reverse().map(x => `
+    <tr class="${x.encours ? "encours" : ""}">
+      <td>${x.long}${x.encours ? " (en cours)" : ""}</td>
+      <td>${x.n}</td>
+      <td>${x.n * POIDS_SAC}</td>
+      <td>${x.jours ? (x.n / x.jours).toFixed(2).replace(".", ",") : "–"}</td>
+    </tr>`).join("");
+}
+
+// ---------- Événements ----------
+$("btnSac").onclick = () => ouvrirSac();
+$("btnQui").onclick = demanderPrenom;
+$("btnLivraison").onclick = livraison;
+$("btnStock").onclick = corrigerStock;
+$("toastAnnuler").onclick = () => { if (annulerAction) annulerAction(); annulerAction = null; $("toast").classList.remove("visible"); };
+$("moisPrec").onclick = () => { moisAffiche = new Date(moisAffiche.getFullYear(), moisAffiche.getMonth() - 1, 1); afficherCalendrier(); };
+$("moisSuiv").onclick = () => { moisAffiche = new Date(moisAffiche.getFullYear(), moisAffiche.getMonth() + 1, 1); afficherCalendrier(); };
+$("grille").onclick = e => {
+  const b = e.target.closest("[data-jour]"); if (!b) return;
+  jourChoisi = jourChoisi === b.dataset.jour ? null : b.dataset.jour;
+  afficherCalendrier();
+};
+$("detail").onclick = e => {
+  const s = e.target.closest("[data-suppr]"); if (s) supprimerSac(s.dataset.suppr);
+  const a = e.target.closest("[data-ajout]"); if (a) ouvrirSac(a.dataset.ajout);
+};
+document.querySelectorAll(".onglets button").forEach(b => b.onclick = () => {
+  document.querySelectorAll(".onglets button").forEach(x => x.classList.toggle("actif", x === b));
+  vue = b.dataset.vue; afficherBilan();
+});
+// Rafraîchir au retour sur l'appli (changement de jour)
+document.addEventListener("visibilitychange", () => { if (!document.hidden) tout(); });
+
+// ---------- Démarrage ----------
+function erreur(e) {
+  $("erreur").style.display = "block";
+  $("erreur").textContent = "Connexion impossible : " + (e && e.message ? e.message : e) + ". Vérifiez la configuration Firebase.";
+}
+
+if (!moi) demanderPrenom(); else $("btnQui").textContent = "👤 " + moi;
+tout();
+
+firebase.auth().signInAnonymously().then(() => {
+  sacsRef.orderBy("ts").onSnapshot(s => {
+    sacs = s.docs.map(d => ({ id: d.id, ...d.data() }));
+    tout();
+  }, erreur);
+  stockRef.onSnapshot(d => {
+    const v = d.data();
+    stock = v && v.defini ? v.n : null;
+    afficherChiffres();
+  }, erreur);
+}).catch(erreur);
+</script>
+</body>
+</html>
