@@ -9,16 +9,20 @@
 <link rel="apple-touch-icon" href="icone-192.png">
 <meta name="theme-color" content="#c2571a">
 <style>
-  :root { --fond:#f6f2ec; --carte:#fff; --texte:#2b2520; --doux:#8a8076; --feu:#c2571a; --feu-clair:#f3dccb; --ligne:#ece5dc; }
+  :root { --fond:#f6f2ec; --carte:#fff; --texte:#2b2520; --doux:#8a8076; --feu:#c2571a; --feu-clair:#f3dccb; --ligne:#ece5dc; --froid:#3b7bbf; }
   * { box-sizing:border-box; margin:0; padding:0; }
   body { font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--fond); color:var(--texte);
          padding:16px 16px 40px; max-width:520px; margin:auto; -webkit-tap-highlight-color:transparent; }
-  button { font-family:inherit; cursor:pointer; }
+  button, input { font-family:inherit; }
+  button { cursor:pointer; }
   header { display:flex; justify-content:space-between; align-items:center; margin:4px 0 16px; }
   h1 { font-size:1.4rem; }
   .qui { font-size:.85rem; color:var(--doux); background:none; border:1px solid var(--ligne); border-radius:20px; padding:6px 12px; }
   .carte { background:var(--carte); border-radius:18px; padding:16px; margin-bottom:14px; box-shadow:0 1px 3px rgba(0,0,0,.05); }
   h2 { font-size:.75rem; text-transform:uppercase; letter-spacing:.07em; color:var(--doux); margin-bottom:12px; font-weight:600; }
+  .entete { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
+  .entete h2 { margin:0; }
+  .gris { color:var(--doux); font-size:.85rem; }
 
   /* Bouton principal */
   #btnSac { width:100%; border:none; border-radius:16px; background:var(--feu); color:#fff; font-size:1.2rem; font-weight:600;
@@ -53,20 +57,41 @@
   .jour.vide { visibility:hidden; }
   #detail { margin-top:12px; }
   #detail:empty { display:none; }
-  .ligneSac { display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid var(--ligne); font-size:.9rem; }
-  .suppr { border:none; background:none; color:var(--doux); font-size:1.1rem; padding:2px 8px; }
-  .ajoutJour { margin-top:10px; width:100%; }
+  .ligne { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:8px 0; border-bottom:1px solid var(--ligne); font-size:.9rem; }
+  .suppr { border:none; background:none; color:var(--doux); font-size:1.1rem; padding:2px 8px; flex-shrink:0; }
+  .large { margin-top:10px; width:100%; }
 
   /* Bilans */
   .onglets { display:flex; background:var(--fond); border-radius:10px; padding:3px; margin-bottom:12px; }
-  .onglets button { flex:1; border:none; background:none; padding:8px; border-radius:8px; font-size:.88rem; color:var(--doux); }
+  .onglets button { flex:1; border:none; background:none; padding:8px 4px; border-radius:8px; font-size:.85rem; color:var(--doux); }
   .onglets button.actif { background:var(--carte); color:var(--texte); font-weight:600; box-shadow:0 1px 2px rgba(0,0,0,.08); }
-  svg { width:100%; height:auto; display:block; margin-bottom:10px; }
-  table { width:100%; border-collapse:collapse; font-size:.88rem; }
-  th { text-align:right; font-weight:600; color:var(--doux); font-size:.72rem; text-transform:uppercase; padding:6px 4px; border-bottom:1px solid var(--ligne); }
-  td { text-align:right; padding:8px 4px; border-bottom:1px solid var(--ligne); }
-  th:first-child, td:first-child { text-align:left; }
+  #comparaison { background:var(--fond); border-radius:12px; padding:12px; margin-bottom:12px; font-size:.88rem; line-height:1.5; }
+  #comparaison:empty { display:none; }
+  svg { width:100%; height:auto; display:block; }
+  .legende { display:flex; gap:14px; justify-content:center; font-size:.72rem; color:var(--doux); margin:4px 0 10px; }
+  .legende i { display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:4px; vertical-align:-1px; }
+  table { width:100%; border-collapse:collapse; font-size:.82rem; }
+  th { text-align:right; font-weight:600; color:var(--doux); font-size:.68rem; text-transform:uppercase; padding:6px 3px; border-bottom:1px solid var(--ligne); }
+  td { text-align:right; padding:8px 3px; border-bottom:1px solid var(--ligne); white-space:nowrap; }
+  th:first-child, td:first-child { text-align:left; white-space:normal; }
   tr.encours td { color:var(--doux); }
+
+  /* Météo */
+  .barre { height:8px; background:var(--feu); border-radius:4px; }
+
+  /* Fenêtre livraison */
+  #fond { position:fixed; inset:0; background:rgba(0,0,0,.4); display:none; align-items:flex-end; justify-content:center; z-index:10; }
+  #fond.visible { display:flex; }
+  #formLiv { background:var(--carte); width:100%; max-width:520px; border-radius:20px 20px 0 0; padding:20px 16px 28px; }
+  #formLiv label { display:block; font-size:.85rem; color:var(--doux); margin-bottom:12px; }
+  #formLiv input[type=date], #formLiv input[type=number], #formLiv input[type=text] {
+    display:block; width:100%; margin-top:4px; padding:12px; font-size:1rem; border:1px solid var(--ligne); border-radius:10px; color:var(--texte); background:#fff; }
+  #formLiv .coche { display:flex; align-items:center; gap:8px; color:var(--texte); }
+  #formLiv .coche input { width:20px; height:20px; }
+  #parSac { font-size:.85rem; color:var(--feu); margin:-6px 0 12px; min-height:1em; }
+  .actions { display:flex; gap:10px; margin-top:6px; }
+  .actions button { flex:1; padding:14px; border-radius:12px; font-size:1rem; }
+  .btnPlein { background:var(--feu); color:#fff; border:none; font-weight:600; }
 
   /* Message bas d'écran */
   #toast { position:fixed; left:50%; bottom:24px; transform:translate(-50%,100px); background:var(--texte); color:#fff; border-radius:12px;
@@ -117,14 +142,43 @@
 
 <div class="carte">
   <div class="onglets">
-    <button data-vue="semaine" class="actif">Par semaine</button>
-    <button data-vue="mois">Par mois</button>
+    <button data-vue="semaine" class="actif">Semaine</button>
+    <button data-vue="mois">Mois</button>
+    <button data-vue="saison">Saison</button>
   </div>
+  <div id="comparaison"></div>
   <div id="graphique"></div>
   <table>
-    <thead><tr><th>Période</th><th>Sacs</th><th>kg</th><th>Sacs/jour</th></tr></thead>
+    <thead><tr><th>Période</th><th>Sacs</th><th>kg</th><th>€</th><th>T°</th><th>/jour</th></tr></thead>
     <tbody id="tableau"></tbody>
   </table>
+</div>
+
+<div class="carte">
+  <div class="entete"><h2>🌡️ Selon la météo</h2><button class="petit" id="btnVille">📍 Ville</button></div>
+  <div id="meteo"></div>
+</div>
+
+<div class="carte">
+  <div class="entete"><h2>🚚 Livraisons</h2><span class="gris" id="prixMoyen"></span></div>
+  <div id="livraisons"></div>
+</div>
+
+<div id="fond">
+  <form id="formLiv">
+    <h2>Nouvelle livraison</h2>
+    <label>Date<input type="date" id="livDate" required></label>
+    <label>Nombre de sacs<input type="number" id="livNb" min="1" inputmode="numeric" required></label>
+    <label>Prix total payé (€)<input type="number" id="livPrix" min="0" step="0.01" inputmode="decimal"></label>
+    <p id="parSac"></p>
+    <label>Fournisseur / marque<input type="text" id="livFour" list="listeFour" autocomplete="off"></label>
+    <datalist id="listeFour"></datalist>
+    <label class="coche"><input type="checkbox" id="livStock" checked> Ajouter ces sacs au stock</label>
+    <div class="actions">
+      <button type="button" class="petit" id="livAnnuler">Annuler</button>
+      <button type="submit" class="btnPlein">Enregistrer</button>
+    </div>
+  </form>
 </div>
 
 <div id="toast"><span id="toastTexte"></span><button id="toastAnnuler">Annuler</button></div>
@@ -132,50 +186,61 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<!-- Votre configuration Firebase est dans ce fichier à part -->
+<script src="config.js"></script>
 <script>
 // ==========================================================
-// 1) COLLEZ ICI VOTRE CONFIGURATION FIREBASE (remplacez tout le bloc)
+// RÉGLAGES
 // ==========================================================
-const firebaseConfig = {
-  apiKey: "AIzaSyC_HzJLw5ufgzhWv1Mq8InS5uTojyrEDew",
-  authDomain: "mes-pellets.firebaseapp.com",
-  projectId: "mes-pellets",
-  storageBucket: "mes-pellets.firebasestorage.app",
-  messagingSenderId: "268687948109",
-  appId: "1:268687948109:web:66b21ce37952f9e5881f04"
-};
-
-// 2) RÉGLAGES
 const POIDS_SAC = 15;        // kg par sac
 const ALERTE_JOURS = 14;     // alerte quand le stock tient moins de X jours
 const NB_SEMAINES = 10;      // semaines affichées dans le bilan
 const NB_MOIS = 12;          // mois affichés dans le bilan
+const NB_SAISONS = 5;        // saisons affichées dans le bilan
+const DEBUT_SAISON = 9;      // mois de début de saison de chauffe (9 = septembre)
 
 // ==========================================================
+const $ = id => document.getElementById(id);
+function erreur(e) {
+  $("erreur").style.display = "block";
+  $("erreur").textContent = "Connexion impossible : " + (e && e.message ? e.message : e) + ". Vérifiez la configuration Firebase.";
+}
+if (typeof firebaseConfig === "undefined") erreur("le fichier config.js est introuvable");
+
 firebase.initializeApp(firebaseConfig);
 const db = firebase.firestore();
 db.enablePersistence({ synchronizeTabs: true }).catch(() => {});
 const FV = firebase.firestore.FieldValue;
 const sacsRef = db.collection("sacs");
+const livRef = db.collection("livraisons");
 const stockRef = db.collection("reglages").doc("stock");
+const lieuRef = db.collection("reglages").doc("lieu");
 
 let sacs = [];            // { id, date:"AAAA-MM-JJ", ts, par }
-let stock = null;         // nombre de sacs en stock (null = non renseigné)
+let livraisons = [];      // { id, date, nb, prix, fournisseur, auStock, par }
+let stock = null;         // sacs en stock (null = non renseigné)
+let lieu = null;          // { nom, libelle, lat, lon }
+let meteo = {};           // "AAAA-MM-JJ" -> température moyenne du jour
+let sacsCharges = false, lieuCharge = false, derniereMeteo = 0;
 let moisAffiche = debutMois(new Date());
 let jourChoisi = null;
 let vue = "semaine";
 let annulerAction = null, minuteurToast = null;
 let moi = localStorage.getItem("pellets-prenom") || "";
 
-const $ = id => document.getElementById(id);
 const esc = t => String(t ?? "").replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
+const virgule = (v, d = 1) => v.toFixed(d).replace(".", ",");
+const euros = (v, d = 0) => v === null || v === undefined ? "–" : virgule(v, d).replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " €";
+const degres = v => v === null || v === undefined ? "–" : virgule(v) + "°";
 
 // ---------- Dates ----------
 const pad = n => String(n).padStart(2, "0");
 const cle = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const deCle = k => { const [a, m, j] = k.split("-").map(Number); return new Date(a, m - 1, j); };
 const UN_JOUR = 86400000;
+function aujourdhui() { const d = new Date(); d.setHours(0, 0, 0, 0); return d; }
 function debutMois(d) { return new Date(d.getFullYear(), d.getMonth(), 1); }
+function debutSaison(d) { const a = d.getMonth() >= DEBUT_SAISON - 1 ? d.getFullYear() : d.getFullYear() - 1; return new Date(a, DEBUT_SAISON - 1, 1); }
 function lundi(d) { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() - (x.getDay() + 6) % 7); return x; }
 function ajouterJours(d, n) { const x = new Date(d); x.setDate(x.getDate() + n); return x; }
 function joursEntre(a, b) { return Math.round((b - a) / UN_JOUR); }
@@ -189,18 +254,18 @@ function demanderPrenom() {
   $("btnQui").textContent = "👤 " + (moi || "?");
 }
 
-// ---------- Actions ----------
+// ---------- Actions : sacs et stock ----------
 function ouvrirSac(dateCle) {
   const maintenant = new Date();
-  const aujourdhui = cle(maintenant);
-  const k = dateCle || aujourdhui;
-  const ts = k === aujourdhui ? maintenant.getTime() : deCle(k).getTime() + 12 * 3600000;
+  const auj = cle(maintenant);
+  const k = dateCle || auj;
+  const ts = k === auj ? maintenant.getTime() : deCle(k).getTime() + 12 * 3600000;
   const ref = sacsRef.doc();
   ref.set({ date: k, ts, par: moi || "?" });
   if (stock !== null) stockRef.set({ n: FV.increment(-1) }, { merge: true });
   if (navigator.vibrate) navigator.vibrate(30);
   const b = $("btnSac"); b.classList.add("ok"); setTimeout(() => b.classList.remove("ok"), 1500);
-  toast(k === aujourdhui ? "Sac noté ✓" : "Sac ajouté le " + jourCourt(deCle(k)), () => supprimerSac(ref.id, true));
+  toast(k === auj ? "Sac noté ✓" : "Sac ajouté le " + jourCourt(deCle(k)), () => supprimerSac(ref.id, true));
 }
 
 function supprimerSac(id, sansQuestion) {
@@ -209,18 +274,66 @@ function supprimerSac(id, sansQuestion) {
   if (stock !== null) stockRef.set({ n: FV.increment(1) }, { merge: true });
 }
 
-function livraison() {
-  const n = parseInt(prompt("Combien de sacs livrés ?"), 10);
-  if (!n || n < 1) return;
-  if (stock === null) stockRef.set({ n, defini: true });
-  else stockRef.set({ n: FV.increment(n) }, { merge: true });
-  toast(n + " sacs ajoutés au stock", () => stockRef.set({ n: FV.increment(-n) }, { merge: true }));
-}
-
 function corrigerStock() {
   const n = parseInt(prompt("Nombre de sacs en stock en ce moment :", stock ?? ""), 10);
   if (isNaN(n) || n < 0) return;
   stockRef.set({ n, defini: true });
+}
+
+// ---------- Actions : livraisons ----------
+function ouvrirFormLivraison() {
+  $("livDate").value = cle(new Date());
+  $("livNb").value = ""; $("livPrix").value = ""; $("livFour").value = "";
+  $("livStock").checked = true;
+  const derniere = livraisons[livraisons.length - 1];
+  if (derniere && derniere.fournisseur) $("livFour").value = derniere.fournisseur;
+  $("listeFour").innerHTML = [...new Set(livraisons.map(l => l.fournisseur).filter(Boolean))].map(f => `<option value="${esc(f)}">`).join("");
+  majParSac();
+  $("fond").classList.add("visible");
+  setTimeout(() => $("livNb").focus(), 50);
+}
+function fermerFormLivraison() { $("fond").classList.remove("visible"); }
+function majParSac() {
+  const nb = parseInt($("livNb").value, 10), prix = parseFloat($("livPrix").value);
+  $("parSac").textContent = nb > 0 && prix > 0 ? "soit " + euros(prix / nb, 2) + " par sac" : "";
+}
+function enregistrerLivraison(e) {
+  e.preventDefault();
+  const nb = parseInt($("livNb").value, 10);
+  if (!nb || nb < 1) return;
+  const prix = parseFloat($("livPrix").value);
+  const auStock = $("livStock").checked;
+  const ref = livRef.doc();
+  ref.set({ date: $("livDate").value || cle(new Date()), nb, prix: prix > 0 ? prix : null,
+            fournisseur: $("livFour").value.trim(), auStock, par: moi || "?" });
+  if (auStock) {
+    if (stock === null) stockRef.set({ n: nb, defini: true });
+    else stockRef.set({ n: FV.increment(nb) }, { merge: true });
+  }
+  fermerFormLivraison();
+  toast("Livraison de " + nb + " sacs enregistrée", () => {
+    ref.delete();
+    if (auStock) stockRef.set({ n: FV.increment(-nb) }, { merge: true });
+  });
+}
+function supprimerLivraison(id) {
+  if (!confirm("Supprimer cette livraison ?\n(Le stock n'est pas modifié : corrigez-le avec ✏️ si besoin.)")) return;
+  livRef.doc(id).delete();
+}
+
+// ---------- Actions : ville pour la météo ----------
+async function choisirVille() {
+  const nom = prompt("Votre ville (là où se trouve le poêle) :", lieu ? lieu.nom : "");
+  if (!nom || !nom.trim()) return;
+  try {
+    const r = await fetch("https://geocoding-api.open-meteo.com/v1/search?count=10&language=fr&name=" + encodeURIComponent(nom.trim()));
+    const j = await r.json();
+    if (!j.results || !j.results.length) { alert("Ville introuvable. Essayez sans accent ou avec le nom complet."); return; }
+    const v = j.results.find(x => x.country_code === "FR") || j.results[0];
+    const libelle = [v.name, v.admin2 || v.admin1, v.country].filter(Boolean).join(", ");
+    if (!confirm("C'est bien : " + libelle + " ?")) return;
+    lieuRef.set({ nom: v.name, libelle, lat: v.latitude, lon: v.longitude });
+  } catch (e) { alert("Impossible de chercher la ville : vérifiez la connexion internet."); }
 }
 
 function toast(texte, annuler) {
@@ -232,20 +345,117 @@ function toast(texte, annuler) {
   minuteurToast = setTimeout(() => { $("toast").classList.remove("visible"); annulerAction = null; }, 5000);
 }
 
+// ---------- Météo (Open-Meteo, gratuit, sans inscription) ----------
+function lireCacheMeteo() {
+  try {
+    const c = JSON.parse(localStorage.getItem("pellets-meteo") || "{}");
+    meteo = lieu && c.lat === lieu.lat && c.lon === lieu.lon ? (c.jours || {}) : {};
+  } catch (e) { meteo = {}; }
+}
+function ecrireCacheMeteo() {
+  try { localStorage.setItem("pellets-meteo", JSON.stringify({ lat: lieu.lat, lon: lieu.lon, jours: meteo })); } catch (e) {}
+}
+function ajouterMeteo(j) {
+  if (!j || !j.daily) return;
+  j.daily.time.forEach((t, i) => { const v = j.daily.temperature_2m_mean[i]; if (v !== null && v !== undefined) meteo[t] = v; });
+}
+async function majMeteo() {
+  if (!lieu || !sacsCharges) return;
+  derniereMeteo = Date.now();
+  const base = `latitude=${lieu.lat}&longitude=${lieu.lon}&daily=temperature_2m_mean&timezone=Europe%2FParis`;
+  try {
+    // 90 derniers jours + prévisions à 7 jours
+    ajouterMeteo(await (await fetch(`https://api.open-meteo.com/v1/forecast?${base}&past_days=92&forecast_days=8`)).json());
+    // Jours plus anciens (archives), seulement s'il en manque
+    const limite = ajouterJours(aujourdhui(), -85);
+    if (sacs.length) {
+      const debut = deCle(sacs[0].date);
+      let manque = false;
+      for (let d = new Date(debut); d < limite; d = ajouterJours(d, 1)) if (meteo[cle(d)] === undefined) { manque = true; break; }
+      if (manque) ajouterMeteo(await (await fetch(`https://archive-api.open-meteo.com/v1/archive?${base}&start_date=${cle(debut)}&end_date=${cle(limite)}`)).json());
+    }
+    ecrireCacheMeteo();
+    tout();
+  } catch (e) { /* hors connexion : on garde les données déjà connues */ }
+}
+
 // ---------- Calculs ----------
 function compter(debut, finExclue) {
   const a = cle(debut), b = cle(finExclue);
   return sacs.filter(s => s.date >= a && s.date < b).length;
 }
+function compteParJour() {
+  const c = {};
+  sacs.forEach(s => c[s.date] = (c[s.date] || 0) + 1);
+  return c;
+}
 
 // Sacs par jour, sur les 28 derniers jours (ou depuis le 1er sac si plus récent)
 function rythme() {
   if (!sacs.length) return 0;
-  const auj = new Date(); auj.setHours(0, 0, 0, 0);
-  const premier = deCle(sacs[0].date);
-  const nbJours = Math.min(28, joursEntre(premier, auj) + 1);
+  const auj = aujourdhui();
+  const nbJours = Math.min(28, joursEntre(deCle(sacs[0].date), auj) + 1);
   if (nbJours < 3) return 0;
   return compter(ajouterJours(auj, -nbJours + 1), ajouterJours(auj, 1)) / nbJours;
+}
+
+// Prix d'un sac à une date : celui de la dernière livraison avant cette date
+function prixSac(dateCle) {
+  let p = null;
+  for (const l of livraisons) {
+    if (!(l.prix > 0) || !(l.nb > 0)) continue;
+    const u = l.prix / l.nb;
+    if (p === null || l.date <= dateCle) p = u;
+  }
+  return p;
+}
+
+// Statistiques d'une période [debut ; fin[
+function stats(debut, fin) {
+  const demain = ajouterJours(aujourdhui(), 1);
+  const finReelle = fin > demain ? demain : fin;
+  const a = cle(debut), b = cle(fin);
+  const liste = sacs.filter(s => s.date >= a && s.date < b);
+  const avecPrix = livraisons.some(l => l.prix > 0);
+  const cout = avecPrix ? liste.reduce((t, s) => t + prixSac(s.date), 0) : null;
+  let somme = 0, nbT = 0;
+  for (let d = new Date(debut); d < finReelle; d = ajouterJours(d, 1)) {
+    const t = meteo[cle(d)];
+    if (t !== undefined) { somme += t; nbT++; }
+  }
+  return { n: liste.length, cout, temp: nbT ? somme / nbT : null, jours: Math.max(0, joursEntre(debut, finReelle)) };
+}
+
+// Consommation selon la température du jour
+const TRANCHES = [
+  { nom: "Moins de 0 °C", max: 0 }, { nom: "0 à 5 °C", max: 5 }, { nom: "5 à 10 °C", max: 10 },
+  { nom: "10 à 15 °C", max: 15 }, { nom: "15 °C et plus", max: Infinity }
+];
+const tranche = t => TRANCHES.findIndex(x => t < x.max);
+function analyseFroid() {
+  const res = TRANCHES.map(t => ({ ...t, jours: 0, sacs: 0 }));
+  if (!sacs.length) return res;
+  const parJour = compteParJour();
+  const auj = aujourdhui();
+  for (let d = deCle(sacs[0].date); d < auj; d = ajouterJours(d, 1)) {
+    const k = cle(d), t = meteo[k];
+    if (t === undefined) continue;
+    const r = res[tranche(t)];
+    r.jours++; r.sacs += parJour[k] || 0;
+  }
+  return res;
+}
+function prevision() {
+  const a = analyseFroid(), r = rythme(), auj = aujourdhui();
+  let total = 0, somme = 0, ok = 0;
+  for (let i = 1; i <= 7; i++) {
+    const t = meteo[cle(ajouterJours(auj, i))];
+    if (t === undefined) continue;
+    const b = a[tranche(t)];
+    total += b.jours >= 5 ? b.sacs / b.jours : r;
+    somme += t; ok++;
+  }
+  return ok >= 5 ? { sacs: total * 7 / ok, temp: somme / ok } : null;
 }
 
 // ---------- Affichage ----------
@@ -254,13 +464,14 @@ function tout() {
   afficherChiffres();
   afficherCalendrier();
   afficherBilan();
+  afficherMeteo();
+  afficherLivraisons();
 }
 
 function afficherDernier() {
   if (!sacs.length) { $("dernier").textContent = "Aucun sac pour l'instant"; return; }
   const d = sacs[sacs.length - 1];
-  const auj = new Date(); auj.setHours(0, 0, 0, 0);
-  const ecart = joursEntre(deCle(d.date), auj);
+  const ecart = joursEntre(deCle(d.date), aujourdhui());
   const quand = ecart === 0 ? "aujourd'hui à " + heure(d.ts)
               : ecart === 1 ? "hier à " + heure(d.ts)
               : "le " + jourCourt(deCle(d.date)) + " (il y a " + ecart + " j)";
@@ -274,14 +485,13 @@ function afficherChiffres() {
   const m = debutMois(auj);
   $("nbMois").textContent = compter(m, new Date(m.getFullYear(), m.getMonth() + 1, 1));
   const r = rythme();
-  $("moyenne").textContent = r ? (r * 7).toFixed(1).replace(".", ",") : "–";
+  $("moyenne").textContent = r ? virgule(r * 7) : "–";
 
   if (stock === null) { $("txtStock").textContent = "Stock non renseigné"; return; }
   let t = "<b>" + stock + "</b> sac" + (stock > 1 ? "s" : "") + " en stock";
   if (r && stock > 0) {
     const jours = Math.floor(stock / r);
-    const fin = jourCourt(ajouterJours(auj, jours));
-    t += "<br><span class='" + (jours < ALERTE_JOURS ? "alerte" : "") + "'>≈ " + jours + " jours, jusqu'au " + fin + "</span>";
+    t += "<br><span class='" + (jours < ALERTE_JOURS ? "alerte" : "") + "'>≈ " + jours + " jours, jusqu'au " + jourCourt(ajouterJours(auj, jours)) + "</span>";
   } else if (stock <= 0) {
     t += "<br><span class='alerte'>Stock épuisé</span>";
   }
@@ -291,8 +501,7 @@ function afficherChiffres() {
 function afficherCalendrier() {
   const a = moisAffiche.getFullYear(), m = moisAffiche.getMonth();
   $("titreMois").textContent = moisAffiche.toLocaleDateString("fr-FR", { month: "long", year: "numeric" });
-  const parJour = {};
-  sacs.forEach(s => parJour[s.date] = (parJour[s.date] || 0) + 1);
+  const parJour = compteParJour();
   const aujCle = cle(new Date());
   let h = ["L", "M", "M", "J", "V", "S", "D"].map(j => `<div class="jsem">${j}</div>`).join("");
   const decalage = (new Date(a, m, 1).getDay() + 6) % 7;
@@ -315,88 +524,162 @@ function afficherCalendrier() {
 function afficherDetail() {
   if (!jourChoisi) { $("detail").innerHTML = ""; return; }
   const duJour = sacs.filter(s => s.date === jourChoisi);
-  const titre = deCle(jourChoisi).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
-  let h = `<h2>${titre}</h2>`;
-  if (!duJour.length) h += `<p style="color:var(--doux);font-size:.9rem">Aucun sac ce jour-là</p>`;
+  const t = meteo[jourChoisi];
+  let h = `<h2>${deCle(jourChoisi).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })}${t !== undefined ? " · 🌡️ " + virgule(t) + " °C" : ""}</h2>`;
+  if (!duJour.length) h += `<p class="gris">Aucun sac ce jour-là</p>`;
   duJour.forEach(s => {
-    h += `<div class="ligneSac"><span>🔥 ${heure(s.ts)} · ${esc(s.par)}</span><button class="suppr" data-suppr="${s.id}">✕</button></div>`;
+    h += `<div class="ligne"><span>🔥 ${heure(s.ts)} · ${esc(s.par)}</span><button class="suppr" data-suppr="${s.id}">✕</button></div>`;
   });
-  h += `<button class="petit ajoutJour" data-ajout="${jourChoisi}">+ Ajouter un sac ce jour-là</button>`;
+  h += `<button class="petit large" data-ajout="${jourChoisi}">+ Ajouter un sac ce jour-là</button>`;
   $("detail").innerHTML = h;
 }
 
 function periodes() {
-  const auj = new Date(); auj.setHours(0, 0, 0, 0);
-  const demain = ajouterJours(auj, 1);
+  const auj = aujourdhui(), demain = ajouterJours(auj, 1);
   const liste = [];
+  const ajouter = (debut, fin, court, long) => liste.unshift({ debut, fin, court, long, encours: fin > demain, ...stats(debut, fin) });
   if (vue === "semaine") {
     let l = lundi(auj);
     for (let i = 0; i < NB_SEMAINES; i++) {
-      const fin = ajouterJours(l, 7);
-      const encours = fin > demain;
-      liste.unshift({
-        debut: cle(l),
-        court: l.getDate() + "/" + (l.getMonth() + 1),
-        long: jourCourt(l) + " – " + jourCourt(ajouterJours(l, 6)),
-        n: compter(l, fin),
-        jours: encours ? joursEntre(l, demain) : 7,
-        encours
-      });
+      ajouter(l, ajouterJours(l, 7), l.getDate() + "/" + (l.getMonth() + 1), jourCourt(l) + " – " + jourCourt(ajouterJours(l, 6)));
       l = ajouterJours(l, -7);
     }
-  } else {
+  } else if (vue === "mois") {
     let m = debutMois(auj);
     for (let i = 0; i < NB_MOIS; i++) {
-      const fin = new Date(m.getFullYear(), m.getMonth() + 1, 1);
-      const encours = fin > demain;
-      const nom = m.toLocaleDateString("fr-FR", { month: "short" }).replace(".", "");
-      liste.unshift({
-        debut: cle(fin),
-        court: nom,
-        long: m.toLocaleDateString("fr-FR", { month: "long", year: "numeric" }),
-        n: compter(m, fin),
-        jours: encours ? joursEntre(m, demain) : joursEntre(m, fin),
-        encours
-      });
+      ajouter(m, new Date(m.getFullYear(), m.getMonth() + 1, 1),
+              m.toLocaleDateString("fr-FR", { month: "short" }).replace(".", ""),
+              m.toLocaleDateString("fr-FR", { month: "long", year: "numeric" }));
       m = new Date(m.getFullYear(), m.getMonth() - 1, 1);
+    }
+  } else {
+    let s = debutSaison(auj);
+    for (let i = 0; i < NB_SAISONS; i++) {
+      const a = s.getFullYear();
+      ajouter(s, new Date(a + 1, s.getMonth(), 1), a + "-" + String(a + 1).slice(2), "Saison " + a + "-" + (a + 1));
+      s = new Date(a - 1, s.getMonth(), 1);
     }
   }
   return liste;
 }
 
+function afficherComparaison() {
+  if (vue !== "saison") { $("comparaison").innerHTML = ""; return; }
+  const auj = aujourdhui(), demain = ajouterJours(auj, 1);
+  const d = debutSaison(auj);
+  const dPrec = new Date(d.getFullYear() - 1, d.getMonth(), 1);
+  const memeDate = new Date(auj.getFullYear() - 1, auj.getMonth(), auj.getDate() + 1);
+  const act = stats(d, demain);
+  const decrire = s => `<b>${s.n} sacs</b> · ${euros(s.cout)} · ${degres(s.temp)} en moyenne`;
+  let h = `Cette saison : ${decrire(act)}`;
+  if (sacs.length && sacs[0].date < cle(d)) {
+    const prec = stats(dPrec, memeDate);
+    h += `<br>Même date l'an dernier : ${decrire(prec)}`;
+    if (prec.n) {
+      const ecart = Math.round((act.n - prec.n) / prec.n * 100);
+      h += `<br><b style="color:${ecart > 0 ? "var(--feu)" : "#2e8b57"}">${ecart > 0 ? "+" : ""}${ecart} % de sacs</b>`;
+      if (act.temp !== null && prec.temp !== null) {
+        const dt = act.temp - prec.temp;
+        h += ` <span class="gris">(il fait ${virgule(Math.abs(dt))}° ${dt < 0 ? "plus froid" : "plus doux"} que l'an dernier)</span>`;
+      }
+    }
+  } else {
+    h += `<br><span class="gris">La comparaison avec la saison précédente apparaîtra l'an prochain.</span>`;
+  }
+  $("comparaison").innerHTML = h;
+}
+
 function afficherBilan() {
+  afficherComparaison();
   const p = periodes();
-  // Graphique
-  const L = 320, H = 150, bas = 20, haut = 16;
+  // Graphique : barres = sacs, ligne bleue = température moyenne
+  const L = 320, H = 160, bas = 20, haut = 16, zone = H - bas - haut;
   const max = Math.max(1, ...p.map(x => x.n));
   const larg = L / p.length;
-  let svg = `<svg viewBox="0 0 ${L} ${H}" role="img" aria-label="Sacs par ${vue}">`;
+  let svg = `<svg viewBox="0 0 ${L} ${H}" role="img" aria-label="Sacs et température par ${vue}">`;
   p.forEach((x, i) => {
-    const h = (x.n / max) * (H - bas - haut);
+    const h = (x.n / max) * zone;
     const xx = i * larg + larg * 0.18, w = larg * 0.64, y = H - bas - h;
-    const couleur = x.encours ? "#f3dccb" : "#c2571a";
-    if (x.n) svg += `<rect x="${xx}" y="${y}" width="${w}" height="${h}" rx="4" fill="${couleur}"/>`;
+    if (x.n) svg += `<rect x="${xx}" y="${y}" width="${w}" height="${h}" rx="4" fill="${x.encours ? "#f3dccb" : "#c2571a"}"/>`;
     svg += `<text x="${xx + w / 2}" y="${y - 4}" text-anchor="middle" font-size="10" fill="#2b2520">${x.n || ""}</text>`;
     svg += `<text x="${xx + w / 2}" y="${H - 6}" text-anchor="middle" font-size="9" fill="#8a8076">${x.court}</text>`;
   });
+  const temps = p.map(x => x.temp).filter(t => t !== null);
+  if (temps.length >= 2) {
+    const tmin = Math.min(...temps), tmax = Math.max(...temps), ecart = tmax - tmin || 1;
+    const pts = p.map((x, i) => x.temp === null ? null : [i * larg + larg / 2, haut + (tmax - x.temp) / ecart * zone * 0.8 + zone * 0.1]);
+    let chemin = "";
+    pts.forEach((pt, i) => { if (pt) chemin += (pts[i - 1] ? "L" : "M") + pt[0].toFixed(1) + " " + pt[1].toFixed(1); });
+    svg += `<path d="${chemin}" fill="none" stroke="#3b7bbf" stroke-width="2"/>`;
+    pts.forEach(pt => { if (pt) svg += `<circle cx="${pt[0]}" cy="${pt[1]}" r="3" fill="#3b7bbf"/>`; });
+  }
   svg += `<line x1="0" y1="${H - bas}" x2="${L}" y2="${H - bas}" stroke="#ece5dc"/></svg>`;
+  svg += `<div class="legende"><span><i style="background:#c2571a"></i>sacs</span>${temps.length >= 2 ? `<span><i style="background:#3b7bbf;border-radius:50%"></i>température moyenne</span>` : ""}</div>`;
   $("graphique").innerHTML = svg;
-  // Tableau (plus récent en haut, sans les périodes vides d'avant le 1er sac)
-  const premier = sacs.length ? sacs[0].date : "9999";
-  $("tableau").innerHTML = p.filter(x => x.n || x.encours || x.debut > premier).reverse().map(x => `
+
+  // Tableau : plus récent en haut, sans les périodes d'avant le 1er sac
+  const premier = sacs.length ? deCle(sacs[0].date) : new Date(9999, 0, 1);
+  $("tableau").innerHTML = p.filter(x => x.n || x.encours || x.fin > premier).reverse().map(x => `
     <tr class="${x.encours ? "encours" : ""}">
       <td>${x.long}${x.encours ? " (en cours)" : ""}</td>
       <td>${x.n}</td>
       <td>${x.n * POIDS_SAC}</td>
-      <td>${x.jours ? (x.n / x.jours).toFixed(2).replace(".", ",") : "–"}</td>
+      <td>${euros(x.cout)}</td>
+      <td>${degres(x.temp)}</td>
+      <td>${x.jours ? virgule(x.n / x.jours, 2) : "–"}</td>
     </tr>`).join("");
+}
+
+function afficherMeteo() {
+  $("btnVille").textContent = "📍 " + (lieu ? lieu.nom : "Ville");
+  if (!lieu) {
+    $("meteo").innerHTML = `<p class="gris">Indiquez votre ville avec le bouton 📍 : l'appli récupère toute seule la température de chaque jour.</p>`;
+    return;
+  }
+  const a = analyseFroid().filter(t => t.jours > 0);
+  if (!a.length) { $("meteo").innerHTML = `<p class="gris">Chargement de la météo…</p>`; return; }
+  const max = Math.max(...a.map(t => t.sacs / t.jours), 0.01);
+  let h = `<table><thead><tr><th>Température du jour</th><th>Jours</th><th>Sacs/jour</th><th style="width:30%"></th></tr></thead><tbody>`;
+  a.forEach(t => {
+    const r = t.sacs / t.jours;
+    h += `<tr><td>${t.nom}</td><td>${t.jours}</td><td>${virgule(r, 2)}</td>
+          <td><div class="barre" style="width:${Math.max(4, r / max * 100)}%;opacity:${t.jours < 5 ? .35 : 1}"></div></td></tr>`;
+  });
+  h += `</tbody></table>`;
+  const pr = prevision();
+  if (pr) h += `<p style="margin-top:12px;font-size:.9rem">Prévision des 7 prochains jours (${degres(pr.temp)} en moyenne) : <b>≈ ${Math.round(pr.sacs)} sacs</b></p>`;
+  h += `<p class="gris" style="margin-top:8px;font-size:.75rem">Les tranches avec moins de 5 jours sont en clair : pas encore assez de recul.</p>`;
+  $("meteo").innerHTML = h;
+}
+
+function afficherLivraisons() {
+  const avecPrix = livraisons.filter(l => l.prix > 0 && l.nb > 0);
+  const totNb = avecPrix.reduce((t, l) => t + l.nb, 0), totPrix = avecPrix.reduce((t, l) => t + l.prix, 0);
+  $("prixMoyen").textContent = totNb ? "moy. " + euros(totPrix / totNb, 2) + " / sac" : "";
+  if (!livraisons.length) {
+    $("livraisons").innerHTML = `<p class="gris">Aucune livraison enregistrée. Utilisez « + Livraison » ; vous pouvez aussi saisir une ancienne livraison avec sa date et son prix (décochez alors « Ajouter au stock »).</p>`;
+    return;
+  }
+  $("livraisons").innerHTML = livraisons.slice().reverse().map(l => `
+    <div class="ligne">
+      <span><b>${jourCourt(deCle(l.date))} ${deCle(l.date).getFullYear()}</b> · ${l.nb} sacs
+        ${l.prix > 0 ? `· ${euros(l.prix)} <span class="gris">(${euros(l.prix / l.nb, 2)}/sac)</span>` : ""}
+        ${l.fournisseur ? `<br><span class="gris">${esc(l.fournisseur)}</span>` : ""}</span>
+      <button class="suppr" data-suppr-liv="${l.id}">✕</button>
+    </div>`).join("");
 }
 
 // ---------- Événements ----------
 $("btnSac").onclick = () => ouvrirSac();
 $("btnQui").onclick = demanderPrenom;
-$("btnLivraison").onclick = livraison;
+$("btnLivraison").onclick = ouvrirFormLivraison;
 $("btnStock").onclick = corrigerStock;
+$("btnVille").onclick = choisirVille;
+$("livAnnuler").onclick = fermerFormLivraison;
+$("fond").onclick = e => { if (e.target === $("fond")) fermerFormLivraison(); };
+$("formLiv").onsubmit = enregistrerLivraison;
+$("livNb").oninput = majParSac;
+$("livPrix").oninput = majParSac;
 $("toastAnnuler").onclick = () => { if (annulerAction) annulerAction(); annulerAction = null; $("toast").classList.remove("visible"); };
 $("moisPrec").onclick = () => { moisAffiche = new Date(moisAffiche.getFullYear(), moisAffiche.getMonth() - 1, 1); afficherCalendrier(); };
 $("moisSuiv").onclick = () => { moisAffiche = new Date(moisAffiche.getFullYear(), moisAffiche.getMonth() + 1, 1); afficherCalendrier(); };
@@ -409,31 +692,47 @@ $("detail").onclick = e => {
   const s = e.target.closest("[data-suppr]"); if (s) supprimerSac(s.dataset.suppr);
   const a = e.target.closest("[data-ajout]"); if (a) ouvrirSac(a.dataset.ajout);
 };
+$("livraisons").onclick = e => {
+  const s = e.target.closest("[data-suppr-liv]"); if (s) supprimerLivraison(s.dataset.supprLiv);
+};
 document.querySelectorAll(".onglets button").forEach(b => b.onclick = () => {
   document.querySelectorAll(".onglets button").forEach(x => x.classList.toggle("actif", x === b));
   vue = b.dataset.vue; afficherBilan();
 });
-// Rafraîchir au retour sur l'appli (changement de jour)
-document.addEventListener("visibilitychange", () => { if (!document.hidden) tout(); });
+// Au retour sur l'appli : rafraîchir (changement de jour) et la météo toutes les 6 h
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) return;
+  tout();
+  if (Date.now() - derniereMeteo > 6 * 3600000) majMeteo();
+});
 
 // ---------- Démarrage ----------
-function erreur(e) {
-  $("erreur").style.display = "block";
-  $("erreur").textContent = "Connexion impossible : " + (e && e.message ? e.message : e) + ". Vérifiez la configuration Firebase.";
-}
-
 if (!moi) demanderPrenom(); else $("btnQui").textContent = "👤 " + moi;
 tout();
 
 firebase.auth().signInAnonymously().then(() => {
   sacsRef.orderBy("ts").onSnapshot(s => {
     sacs = s.docs.map(d => ({ id: d.id, ...d.data() }));
+    const premiereFois = !sacsCharges;
+    sacsCharges = true;
+    tout();
+    if (premiereFois && lieuCharge) majMeteo();
+  }, erreur);
+  livRef.orderBy("date").onSnapshot(s => {
+    livraisons = s.docs.map(d => ({ id: d.id, ...d.data() }));
     tout();
   }, erreur);
   stockRef.onSnapshot(d => {
     const v = d.data();
     stock = v && v.defini ? v.n : null;
     afficherChiffres();
+  }, erreur);
+  lieuRef.onSnapshot(d => {
+    const v = d.data() || null;
+    const change = !lieu || !v || lieu.lat !== v.lat || lieu.lon !== v.lon;
+    lieu = v;
+    lieuCharge = true;
+    if (change) { lireCacheMeteo(); tout(); majMeteo(); }
   }, erreur);
 }).catch(erreur);
 </script>
